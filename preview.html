@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@topsicu — Retro Amber CRT GitHub Profile Preview</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #0d1117;
+      --border: #30363d;
+      --fg: #e6edf3;
+      --muted: #8b949e;
+      --code-bg: rgba(110, 118, 129, 0.2);
+    }
+    body.light {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --border: #d0d7de;
+      --fg: #1f2328;
+      --muted: #656d76;
+      --code-bg: rgba(175, 184, 193, 0.2);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+    .toolbar {
+      max-width: 896px;
+      margin: 0 auto 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .toolbar button {
+      background: var(--surface);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      cursor: pointer;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+    .readme-box {
+      max-width: 896px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 32px;
+      text-align: center;
+    }
+    .readme-box img {
+      max-width: 100%;
+      height: auto;
+      vertical-align: middle;
+    }
+    h3 code {
+      background: var(--code-bg);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 14px;
+      color: #ff962e;
+    }
+    .row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+    .row-carts a {
+      display: block;
+      width: 48%;
+      min-width: 280px;
+    }
+    .row-carts img {
+      width: 100%;
+    }
+    .placeholder-card {
+      border: 1px dashed #cc4e0e;
+      background: #140b06;
+      color: #ff962e;
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+      padding: 20px;
+      margin: 12px auto;
+      max-width: 840px;
+    }
+    .spacer { height: 18px; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span>Local preview of <strong>topsicu/topsicu</strong> README.md</span>
+    <button id="toggleBtn" onclick="document.body.classList.toggle('light')">Toggle Dark / Light</button>
+  </div>
+
+  <main class="readme-box">
+    <img src="./assets/banner.svg" alt="topsicu — CRT-86 Burnt Amber Terminal Banner" width="840" />
+    <div class="spacer"></div>
+
+    <img src="./assets/divider.svg" alt="" width="840" />
+    <div class="spacer"></div>
+
+    <img src="./assets/player-card.svg" alt="Player Card — @topsicu" width="840" />
+    <div class="spacer"></div>
+
+    <img src="./assets/divider.svg" alt="" width="840" />
+    <div class="spacer"></div>
+
+    <img src="./assets/inventory.svg" alt="Skill Inventory" width="840" />
+    <div class="spacer"></div>
+
+    <img src="./assets/divider.svg" alt="" width="840" />
+
+    <h3><code>[ FEATURED_CARTRIDGES // ROM_SELECT ]</code></h3>
+    <div class="row row-carts">
+      <a href="https://github.com/topsicu/CX86" target="_blank" rel="noopener">
+        <img src="./assets/cartridge-cx86.svg" alt="CX86 ROM Cartridge" />
+      </a>
+      <a href="https://github.com/topsicu/Photoval" target="_blank" rel="noopener">
+        <img src="./assets/cartridge-photoval.svg" alt="Photoval ROM Cartridge" />
+      </a>
+    </div>
+
+    <div class="spacer"></div>
+    <img src="./assets/divider.svg" alt="" width="840" />
+
+    <h3><code>[ SYSTEM_TELEMETRY // LIVE_STATS ]</code></h3>
+    <div class="placeholder-card">
+      Live GitHub Stats, Streak Card &amp; Daily Amber Contribution Snake render on GitHub once pushed.<br />
+      (Local offline preview omits external API requests.)
+    </div>
+
+    <img src="./assets/divider.svg" alt="" width="840" />
+
+    <h3><code>[ COMMS_LINK // CONNECT ]</code></h3>
+    <div class="row">
+      <img src="./assets/social-discord.svg" alt="Discord: t0opsi" width="256" />
+      <a href="https://instagram.com/topsicu" target="_blank" rel="noopener">
+        <img src="./assets/social-instagram.svg" alt="Instagram: @topsicu" width="256" />
+      </a>
+      <a href="https://github.com/topsicu" target="_blank" rel="noopener">
+        <img src="./assets/social-github.svg" alt="GitHub: @topsicu" width="256" />
+      </a>
+    </div>
+
+    <div class="spacer"></div>
+    <img src="./assets/footer.svg" alt="EOF — Thanks for visiting @topsicu" width="840" />
+  </main>
+</body>
+</html>

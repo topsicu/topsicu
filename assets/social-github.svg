@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="48" viewBox="0 0 256 48" shape-rendering="crispEdges">
+
+
+
+<path d="M6,0 H250 V3 H253 V6 H256 V42 H253 V45 H250 V48 H6 V45 H3 V42 H0 V6 H3 V3 H6 Z" fill="#0C0704"/>
+<path d="M7,2 H249 V5 H251 V7 H254 V41 H251 V43 H249 V46 H7 V43 H5 V41 H2 V7 H5 V5 H7 Z" fill="#1E1109" stroke="#CC4E0E" stroke-width="2"/>
+<rect x="8" y="4" width="240" height="2" fill="#FF962E" opacity="0.5"/>
+<g fill="#CC4E0E"><rect x="21" y="13" width="3" height="3"/><rect x="36" y="13" width="3" height="3"/><rect x="21" y="16" width="3" height="3"/><rect x="36" y="16" width="3" height="3"/><rect x="18" y="19" width="3" height="3"/><rect x="39" y="19" width="3" height="3"/><rect x="18" y="22" width="3" height="3"/><rect x="39" y="22" width="3" height="3"/><rect x="21" y="25" width="3" height="3"/><rect x="36" y="25" width="3" height="3"/><rect x="24" y="28" width="3" height="3"/><rect x="33" y="28" width="3" height="3"/><rect x="21" y="31" width="3" height="3"/><rect x="36" y="31" width="3" height="3"/></g>
+<g fill="#FF962E"><rect x="24" y="16" width="3" height="3"/><rect x="27" y="16" width="3" height="3"/><rect x="30" y="16" width="3" height="3"/><rect x="33" y="16" width="3" height="3"/><rect x="21" y="19" width="3" height="3"/><rect x="27" y="19" width="3" height="3"/><rect x="30" y="19" width="3" height="3"/><rect x="33" y="19" width="3" height="3"/><rect x="21" y="22" width="3" height="3"/><rect x="24" y="22" width="3" height="3"/><rect x="27" y="22" width="3" height="3"/><rect x="30" y="22" width="3" height="3"/><rect x="33" y="22" width="3" height="3"/><rect x="36" y="22" width="3" height="3"/><rect x="24" y="25" width="3" height="3"/><rect x="27" y="25" width="3" height="3"/><rect x="30" y="25" width="3" height="3"/><rect x="33" y="25" width="3" height="3"/><rect x="27" y="28" width="3" height="3"/><rect x="30" y="28" width="3" height="3"/><rect x="24" y="31" width="3" height="3"/><rect x="33" y="31" width="3" height="3"/></g>
+<g fill="#FFCE7A"><rect x="24" y="19" width="3" height="3"/><rect x="36" y="19" width="3" height="3"/></g>
+<rect x="52" y="10" width="2" height="28" fill="#7A3510"/>
+<text x="150" y="29" text-anchor="middle" font-family="'Courier New', 'Lucida Console', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="bold" fill="#FFCE7A" letter-spacing="0.5">GITHUB // @topsicu</text>
+</svg>
