@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Retro Amber / Burnt Orange CRT GitHub Profile SVG Generator for @topsicu.
+Shiny Chrome Silver CRT GitHub Profile SVG Generator for @topsicu.
 
 Uses only the Python standard library and renders all headings and icons as
 crisp integer-aligned <rect> pixel grids (no external fonts, no <script>,
@@ -27,7 +27,7 @@ CONFIG = {
     "banner_kicker": "// BOOT_SEQ_0x86 :: TERMINAL READY",
     "banner_footer_left": "[ SYS: ONLINE ]",
     "banner_footer_mid": "[ PY / ASM / JAVA / TS / HTML / CSS ]",
-    "banner_footer_right": "[ CRT: AMBER ]",
+    "banner_footer_right": "[ CRT: CHROME ]",
     "stats": [
         {"label": "LOW-LEVEL", "filled": 8, "total": 10, "tag": "80%"},
         {"label": "WEB / APP", "filled": 8, "total": 10, "tag": "80%"},
@@ -125,17 +125,18 @@ CONFIG = {
         },
     ],
     "palette": {
-        "BG_VOID": "#0C0704",
-        "BG_SCREEN": "#140B06",
-        "BG_PANEL": "#1E1109",
-        "BORDER_DARK": "#3D1E0D",
-        "BORDER_MID": "#7A3510",
-        "BURNT_ORANGE": "#CC4E0E",
-        "ORANGE_HOT": "#E86314",
-        "AMBER_GLOW": "#FF962E",
-        "AMBER_BRIGHT": "#FFCE7A",
-        "TEXT_DIM": "#9E5624",
-        "LED_ON": "#FF5A1F",
+        "BG_VOID": "#080A0F",
+        "BG_SCREEN": "#0E1117",
+        "BG_PANEL": "#161B24",
+        "BORDER_DARK": "#2D3646",
+        "BORDER_MID": "#68778E",
+        "STEEL_SHADOW": "#485468",
+        "SILVER_BASE": "#A8B5C8",
+        "SILVER_BRIGHT": "#D4DFEE",
+        "CHROME_GLOW": "#ECF2FA",
+        "SPECULAR_WHITE": "#FFFFFF",
+        "TEXT_DIM": "#7F8EA3",
+        "LED_ON": "#F2F8FF",
     },
 }
 
@@ -635,10 +636,10 @@ SPRITE_PALETTE = {
     "p": P["BG_PANEL"],
     "d": P["BORDER_DARK"],
     "m": P["BORDER_MID"],
-    "b": P["BURNT_ORANGE"],
-    "o": P["ORANGE_HOT"],
-    "a": P["AMBER_GLOW"],
-    "h": P["AMBER_BRIGHT"],
+    "b": P["SILVER_BASE"],
+    "o": P["SILVER_BRIGHT"],
+    "a": P["CHROME_GLOW"],
+    "h": P["SPECULAR_WHITE"],
     "t": P["TEXT_DIM"],
     "r": P["LED_ON"],
 }
@@ -853,6 +854,30 @@ def scanline_pattern_def(pid: str = "scanlines", opacity: float = 0.22) -> str:
     )
 
 
+def sheen_gradient_def(gid: str = "sheen", peak_opacity: float = 0.22) -> str:
+    return (
+        f'  <linearGradient id="{gid}" x1="0%" y1="0%" x2="100%" y2="30%">\n'
+        f'    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>\n'
+        f'    <stop offset="40%" stop-color="#E6EEF9" stop-opacity="{peak_opacity * 0.45:.2f}"/>\n'
+        f'    <stop offset="50%" stop-color="#FFFFFF" stop-opacity="{peak_opacity:.2f}"/>\n'
+        f'    <stop offset="60%" stop-color="#E6EEF9" stop-opacity="{peak_opacity * 0.45:.2f}"/>\n'
+        f'    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>\n'
+        f"  </linearGradient>"
+    )
+
+
+def draw_sparkle(cx: int, cy: int, s: int = 2, cls: str = "sparkle1") -> str:
+    """Draw a crisp 4-point 8-bit pixel sparkle centered at (cx, cy)."""
+    return (
+        f'<g class="{cls}">'
+        f'<rect x="{cx}" y="{cy - s * 2}" width="{s}" height="{s * 5}" fill="{P["SILVER_BRIGHT"]}"/>'
+        f'<rect x="{cx - s * 2}" y="{cy}" width="{s * 5}" height="{s}" fill="{P["SILVER_BRIGHT"]}"/>'
+        f'<rect x="{cx}" y="{cy - s}" width="{s}" height="{s * 3}" fill="{P["SPECULAR_WHITE"]}"/>'
+        f'<rect x="{cx - s}" y="{cy}" width="{s * 3}" height="{s}" fill="{P["SPECULAR_WHITE"]}"/>'
+        f"</g>"
+    )
+
+
 def draw_pixel_text(
     text: str,
     x: int,
@@ -862,6 +887,7 @@ def draw_pixel_text(
     shadow_color: str | None = None,
     shadow_offset: tuple[int, int] | None = None,
     top_highlight: str | None = None,
+    chrome: bool = False,
 ) -> str:
     """Render uppercase text using the built-in 5x7 bitmap pixel font."""
     text = text.upper()
@@ -891,9 +917,17 @@ def draw_pixel_text(
 
     if shadow_color:
         emit_layer(shadow_color, dx, dy)
-    emit_layer(color, 0, 0)
-    if top_highlight:
-        emit_layer(top_highlight, 0, 0, rows_filter={0, 1})
+    if chrome:
+        # Classic shiny chrome horizon reflection bands across the 7 pixel rows
+        emit_layer("#FFFFFF", 0, 0, rows_filter={0, 1})
+        emit_layer("#E2EAF5", 0, 0, rows_filter={2})
+        emit_layer("#9AA8BC", 0, 0, rows_filter={3})
+        emit_layer("#6D7C92", 0, 0, rows_filter={4})
+        emit_layer("#DCE6F3", 0, 0, rows_filter={5, 6})
+    else:
+        emit_layer(color, 0, 0)
+        if top_highlight:
+            emit_layer(top_highlight, 0, 0, rows_filter={0, 1})
     return "\n".join(parts)
 
 
@@ -942,19 +976,24 @@ def draw_crt_frame(
         # Outer void fill with stepped pixel corners
         f'<path d="M8,0 H{w-8} V4 H{w-4} V8 H{w} V{h-8} H{w-4} V{h-4} H{w-8} V{h} '
         f'H8 V{h-4} H4 V{h-8} H0 V8 H4 V4 H8 Z" fill="{P["BG_VOID"]}"/>',
-        # Burnt orange outer frame
+        # Metallic silver outer frame
         f'<path d="M10,2 H{w-10} V6 H{w-6} V10 H{w-2} V{h-10} H{w-6} V{h-6} H{w-10} V{h-2} '
-        f'H10 V{h-6} H6 V{h-10} H2 V10 H6 V6 H10 Z" fill="{P["BURNT_ORANGE"]}"/>',
-        # Inner dark border bevel
+        f'H10 V{h-6} H6 V{h-10} H2 V10 H6 V6 H10 Z" fill="{P["SILVER_BASE"]}"/>',
+        # Top mirror-white specular bevel highlight
+        f'<rect x="10" y="2" width="{w-20}" height="2" fill="{P["SPECULAR_WHITE"]}" opacity="0.72"/>',
+        # Inner dark steel border bevel
         f'<rect x="6" y="6" width="{w-12}" height="{h-12}" fill="{P["BORDER_DARK"]}"/>',
         # Screen interior
         f'<rect x="10" y="10" width="{w-20}" height="{h-20}" fill="{P["BG_SCREEN"]}"/>',
+        # Crisp top hairline highlight inside screen
+        f'<rect x="10" y="10" width="{w-20}" height="1" fill="{P["SPECULAR_WHITE"]}" opacity="0.30"/>',
     ]
 
     if title is not None:
         parts.extend([
             f'<rect x="10" y="10" width="{w-20}" height="24" fill="{P["BG_PANEL"]}"/>',
-            f'<rect x="10" y="34" width="{w-20}" height="2" fill="{P["BURNT_ORANGE"]}"/>',
+            f'<rect x="10" y="10" width="{w-20}" height="2" fill="{P["SPECULAR_WHITE"]}" opacity="0.22"/>',
+            f'<rect x="10" y="34" width="{w-20}" height="2" fill="{P["SILVER_BASE"]}"/>',
         ])
         tx = 22
         if show_led:
@@ -964,7 +1003,7 @@ def draw_crt_frame(
             tx = 38
         parts.append(
             f'<text x="{tx}" y="26" font-family="{MONO_FONT}" font-size="11.5" '
-            f'font-weight="bold" fill="{P["AMBER_GLOW"]}" letter-spacing="1">{esc(title)}</text>'
+            f'font-weight="bold" fill="{P["CHROME_GLOW"]}" letter-spacing="1">{esc(title)}</text>'
         )
         if right_tag:
             parts.append(
@@ -978,9 +1017,10 @@ def draw_crt_frame(
             f'<rect x="10" y="{top}" width="{w-20}" height="{h-top-10}" fill="url(#scanlines)"/>'
         )
 
-    # Corner screw/pixel accents inside screen
+    # Corner shiny pixel screw/rivet accents inside screen
     for cx, cy in [(14, 40 if title else 14), (w - 18, 40 if title else 14), (14, h - 18), (w - 18, h - 18)]:
         parts.append(f'<rect x="{cx}" y="{cy}" width="4" height="4" fill="{P["BORDER_MID"]}"/>')
+        parts.append(f'<rect x="{cx}" y="{cy}" width="2" height="2" fill="{P["SILVER_BRIGHT"]}" opacity="0.7"/>')
 
     return "\n".join(parts)
 
@@ -990,9 +1030,11 @@ def draw_segmented_bar(x: int, y: int, filled: int, total: int, seg_w: int, seg_
     for i in range(total):
         bx = x + i * (seg_w + gap)
         if i < filled:
-            color = P["AMBER_BRIGHT"] if i == filled - 1 else (P["AMBER_GLOW"] if i >= total * 0.6 else P["ORANGE_HOT"])
+            color = P["SPECULAR_WHITE"] if i == filled - 1 else (P["CHROME_GLOW"] if i >= total * 0.6 else P["SILVER_BRIGHT"])
             cls = ' class="blink-soft"' if (pulse_last and i == filled - 1) else ""
             rects.append(f'<rect{cls} x="{bx}" y="{y}" width="{seg_w}" height="{seg_h}" fill="{color}"/>')
+            # Tiny top specular glint on each lit segment
+            rects.append(f'<rect x="{bx}" y="{y}" width="{seg_w}" height="2" fill="{P["SPECULAR_WHITE"]}" opacity="0.65"/>')
         else:
             rects.append(f'<rect x="{bx}" y="{y}" width="{seg_w}" height="{seg_h}" fill="{P["BORDER_DARK"]}"/>')
     return "".join(rects)
@@ -1006,54 +1048,78 @@ def build_banner() -> str:
     css = f"""
       @keyframes blink {{ 0%, 49% {{ opacity: 1; }} 50%, 100% {{ opacity: 0; }} }}
       @keyframes ledPulse {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.35; }} }}
+      @keyframes sparkle1 {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.2; }} }}
+      @keyframes sparkle2 {{ 0%, 100% {{ opacity: 0.25; }} 50% {{ opacity: 1; }} }}
       @keyframes scanSweep {{
         0%   {{ transform: translateY(36px); opacity: 0; }}
-        8%   {{ opacity: 0.14; }}
-        92%  {{ opacity: 0.14; }}
+        8%   {{ opacity: 0.12; }}
+        92%  {{ opacity: 0.12; }}
         100% {{ transform: translateY(196px); opacity: 0; }}
+      }}
+      @keyframes sheenSweep {{
+        0%   {{ transform: translateX(-260px); }}
+        45%  {{ transform: translateX(920px); }}
+        100% {{ transform: translateX(920px); }}
       }}
       .cursor {{ animation: blink 1s steps(1) infinite; }}
       .led {{ animation: ledPulse 1.8s ease-in-out infinite; }}
+      .sparkle1 {{ animation: sparkle1 2.2s ease-in-out infinite; }}
+      .sparkle2 {{ animation: sparkle2 2.8s ease-in-out infinite; }}
       .sweep {{ animation: scanSweep 5.5s linear infinite; }}
+      .sheen {{ animation: sheenSweep 6s ease-in-out infinite; }}
     """
+    defs = (
+        scanline_pattern_def(opacity=0.22)
+        + "\n"
+        + sheen_gradient_def("sheen", peak_opacity=0.20)
+        + '\n  <clipPath id="bannerClip"><rect x="10" y="36" width="820" height="194"/></clipPath>'
+    )
     out = [
-        svg_open(w, h, css=css, defs=scanline_pattern_def(opacity=0.24)),
-        draw_crt_frame(w, h, title="CRT-86 // BURNT_AMBER_OS", right_tag="PWR [OK]"),
+        svg_open(w, h, css=css, defs=defs),
+        draw_crt_frame(w, h, title="CRT-86 // CHROME_SILVER_OS", right_tag="PWR [OK]"),
         # Recessed bay for CRT mascot
         draw_stepped_box(30, 50, 168, 144, P["BG_PANEL"], P["BORDER_MID"], notch=4),
+        f'<rect x="34" y="51" width="160" height="2" fill="{P["SPECULAR_WHITE"]}" opacity="0.45"/>',
         f'<rect x="34" y="54" width="160" height="136" fill="{P["BG_SCREEN"]}"/>',
         draw_sprite(SPRITES["crt_mascot"], 51, 60, 9),
         # Mini prompt inside mascot CRT screen (interior x=78..150, y=87..123)
-        f'<text x="88" y="109" font-family="{MONO_FONT}" font-size="13" font-weight="bold" fill="{P["AMBER_GLOW"]}">&gt;_</text>',
-        f'<rect class="cursor" x="108" y="98" width="7" height="12" fill="{P["AMBER_BRIGHT"]}"/>',
+        f'<text x="88" y="109" font-family="{MONO_FONT}" font-size="13" font-weight="bold" fill="{P["CHROME_GLOW"]}">&gt;_</text>',
+        f'<rect class="cursor" x="108" y="98" width="7" height="12" fill="{P["SPECULAR_WHITE"]}"/>',
         # Tiny LED pixel dot on mascot
         f'<rect class="led" x="141" y="132" width="18" height="9" fill="{P["LED_ON"]}"/>',
         # Mascot label bar
         f'<text x="114" y="185" text-anchor="middle" font-family="{MONO_FONT}" font-size="10" fill="{P["TEXT_DIM"]}">UNIT // TOP-86</text>',
         # Right content area
         f'<text x="224" y="68" font-family="{MONO_FONT}" font-size="12" fill="{P["TEXT_DIM"]}" letter-spacing="1">{esc(CONFIG["banner_kicker"])}</text>',
-        # Big pixel font title TOPSICU (scale=12 => 41*12 = 492px wide, 84px tall)
+        # Big chrome-banded pixel font title TOPSICU (scale=12 => 41*12 = 492px wide, 84px tall)
         draw_pixel_text(
             CONFIG["username"],
             224,
             80,
             scale=12,
-            color=P["AMBER_GLOW"],
-            shadow_color=P["BURNT_ORANGE"],
+            color=P["CHROME_GLOW"],
+            shadow_color=P["STEEL_SHADOW"],
             shadow_offset=(5, 5),
-            top_highlight=P["AMBER_BRIGHT"],
+            chrome=True,
         ),
+        # Twinkling 8-bit sparkles framing the chrome title
+        draw_sparkle(748, 72, s=3, cls="sparkle1"),
+        draw_sparkle(786, 106, s=2, cls="sparkle2"),
+        draw_sparkle(736, 152, s=2, cls="sparkle2"),
         # Subtitle + blinking block cursor
-        f'<text x="226" y="186" font-family="{MONO_FONT}" font-size="16" font-weight="bold" fill="{P["AMBER_BRIGHT"]}" letter-spacing="1">&gt; {esc(CONFIG["role"].upper())}</text>',
-        f'<rect class="cursor" x="510" y="172" width="10" height="16" fill="{P["AMBER_GLOW"]}"/>',
+        f'<text x="226" y="186" font-family="{MONO_FONT}" font-size="16" font-weight="bold" fill="{P["SPECULAR_WHITE"]}" letter-spacing="1">&gt; {esc(CONFIG["role"].upper())}</text>',
+        f'<rect class="cursor" x="510" y="172" width="10" height="16" fill="{P["CHROME_GLOW"]}"/>',
         # Bottom status strip
         f'<rect x="10" y="202" width="{w-20}" height="2" fill="{P["BORDER_MID"]}"/>',
         f'<rect x="10" y="204" width="{w-20}" height="26" fill="{P["BG_PANEL"]}"/>',
-        f'<text x="24" y="221" font-family="{MONO_FONT}" font-size="11" font-weight="bold" fill="{P["AMBER_GLOW"]}">{esc(CONFIG["banner_footer_left"])}</text>',
+        f'<text x="24" y="221" font-family="{MONO_FONT}" font-size="11" font-weight="bold" fill="{P["CHROME_GLOW"]}">{esc(CONFIG["banner_footer_left"])}</text>',
         f'<text x="{w//2}" y="221" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="{P["TEXT_DIM"]}">{esc(CONFIG["banner_footer_mid"])}</text>',
-        f'<text x="{w-24}" y="221" text-anchor="end" font-family="{MONO_FONT}" font-size="11" font-weight="bold" fill="{P["ORANGE_HOT"]}">{esc(CONFIG["banner_footer_right"])}</text>',
-        # Slow horizontal scanline sweep
-        f'<rect class="sweep" x="10" y="0" width="{w-20}" height="20" fill="{P["AMBER_GLOW"]}"/>',
+        f'<text x="{w-24}" y="221" text-anchor="end" font-family="{MONO_FONT}" font-size="11" font-weight="bold" fill="{P["SPECULAR_WHITE"]}">{esc(CONFIG["banner_footer_right"])}</text>',
+        # Slow horizontal scanline sweep + diagonal metallic sheen glint clipped to screen
+        '<g clip-path="url(#bannerClip)">',
+        f'  <rect class="sweep" x="10" y="0" width="{w-20}" height="20" fill="{P["CHROME_GLOW"]}"/>',
+        '  <polygon class="sheen" points="0,36 160,36 60,230 -100,230" fill="url(#sheen)"/>',
+        "</g>",
         "</svg>",
     ]
     return "\n".join(out)
@@ -1061,26 +1127,37 @@ def build_banner() -> str:
 
 def build_divider() -> str:
     w, h = 840, 24
+    css = """
+      @keyframes sparkle1 { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+      @keyframes sparkle2 { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+      .sparkle1 { animation: sparkle1 2.2s ease-in-out infinite; }
+      .sparkle2 { animation: sparkle2 2.8s ease-in-out infinite; }
+    """
     parts = [
-        svg_open(w, h),
+        svg_open(w, h, css=css),
         # Subtle edge brackets
         f'<rect x="10" y="8" width="4" height="8" fill="{P["BORDER_MID"]}"/>',
         f'<rect x="{w-14}" y="8" width="4" height="8" fill="{P["BORDER_MID"]}"/>',
-        # Main burnt orange rails
-        f'<rect x="18" y="11" width="368" height="2" fill="{P["BURNT_ORANGE"]}"/>',
-        f'<rect x="454" y="11" width="368" height="2" fill="{P["BURNT_ORANGE"]}"/>',
-        # Dashed amber ticks near center
+        # Main metallic silver rails with thin mirror highlight
+        f'<rect x="18" y="11" width="368" height="2" fill="{P["SILVER_BASE"]}"/>',
+        f'<rect x="18" y="11" width="368" height="1" fill="{P["SPECULAR_WHITE"]}" opacity="0.65"/>',
+        f'<rect x="454" y="11" width="368" height="2" fill="{P["SILVER_BASE"]}"/>',
+        f'<rect x="454" y="11" width="368" height="1" fill="{P["SPECULAR_WHITE"]}" opacity="0.65"/>',
+        # Dashed chrome ticks near center
         f'<rect x="330" y="9" width="8" height="6" fill="{P["BORDER_MID"]}"/>',
-        f'<rect x="348" y="10" width="12" height="4" fill="{P["ORANGE_HOT"]}"/>',
-        f'<rect x="480" y="10" width="12" height="4" fill="{P["ORANGE_HOT"]}"/>',
+        f'<rect x="348" y="10" width="12" height="4" fill="{P["SILVER_BRIGHT"]}"/>',
+        f'<rect x="480" y="10" width="12" height="4" fill="{P["SILVER_BRIGHT"]}"/>',
         f'<rect x="502" y="9" width="8" height="6" fill="{P["BORDER_MID"]}"/>',
-        # Stepped pixel diamond emblem centered at x=420, y=12
-        f'<rect x="418" y="2" width="4" height="4" fill="{P["AMBER_BRIGHT"]}"/>',
-        f'<rect x="414" y="6" width="12" height="4" fill="{P["AMBER_GLOW"]}"/>',
-        f'<rect x="410" y="10" width="20" height="4" fill="{P["ORANGE_HOT"]}"/>',
-        f'<rect x="416" y="10" width="8" height="4" fill="{P["AMBER_BRIGHT"]}"/>',
-        f'<rect x="414" y="14" width="12" height="4" fill="{P["AMBER_GLOW"]}"/>',
-        f'<rect x="418" y="18" width="4" height="4" fill="{P["AMBER_BRIGHT"]}"/>',
+        # Flanking 8-bit sparkles
+        draw_sparkle(386, 12, s=2, cls="sparkle1"),
+        draw_sparkle(452, 12, s=2, cls="sparkle2"),
+        # Stepped pixel chrome diamond emblem centered at x=420, y=12
+        f'<rect x="418" y="2" width="4" height="4" fill="{P["SPECULAR_WHITE"]}"/>',
+        f'<rect x="414" y="6" width="12" height="4" fill="{P["CHROME_GLOW"]}"/>',
+        f'<rect x="410" y="10" width="20" height="4" fill="{P["SILVER_BRIGHT"]}"/>',
+        f'<rect x="416" y="10" width="8" height="4" fill="{P["SPECULAR_WHITE"]}"/>',
+        f'<rect x="414" y="14" width="12" height="4" fill="{P["CHROME_GLOW"]}"/>',
+        f'<rect x="418" y="18" width="4" height="4" fill="{P["SPECULAR_WHITE"]}"/>',
         "</svg>",
     ]
     return "\n".join(parts)
@@ -1101,11 +1178,11 @@ def build_player_card() -> str:
     badge_x = 26 + (178 - badge_w) // 2
 
     lines = [
-        ("HANDLE", CONFIG["handle"], P["AMBER_BRIGHT"]),
-        ("CLASS ", CONFIG["role"], P["AMBER_GLOW"]),
-        ("QUESTS", "CX86 // Photoval", P["AMBER_GLOW"]),
-        ("COMMS ", f'Discord: {CONFIG["discord"]}  |  IG: {CONFIG["instagram"]}', P["AMBER_GLOW"]),
-        ("STATUS", CONFIG["status"], P["ORANGE_HOT"]),
+        ("HANDLE", CONFIG["handle"], P["SPECULAR_WHITE"]),
+        ("CLASS ", CONFIG["role"], P["CHROME_GLOW"]),
+        ("QUESTS", "CX86 // Photoval", P["CHROME_GLOW"]),
+        ("COMMS ", f'Discord: {CONFIG["discord"]}  |  IG: {CONFIG["instagram"]}', P["CHROME_GLOW"]),
+        ("STATUS", CONFIG["status"], P["SILVER_BRIGHT"]),
     ]
     field_elems = []
     for i, (k, v, col) in enumerate(lines):
@@ -1117,7 +1194,7 @@ def build_player_card() -> str:
     # Blinking cursor after STATUS line
     status_cursor_x = 314 + int(len(CONFIG["status"]) * 7.85) + 6
     field_elems.append(
-        f'<rect class="cursor" x="{status_cursor_x}" y="140" width="8" height="13" fill="{P["AMBER_BRIGHT"]}"/>'
+        f'<rect class="cursor" x="{status_cursor_x}" y="140" width="8" height="13" fill="{P["SPECULAR_WHITE"]}"/>'
     )
 
     stat_elems = []
@@ -1127,7 +1204,7 @@ def build_player_card() -> str:
         sx = 242 if col_i == 0 else 528
         sy = 182 + row_i * 26
         stat_elems.append(
-            f'<text x="{sx}" y="{sy + 10}" font-family="{MONO_FONT}" font-size="11.5" font-weight="bold" fill="{P["AMBER_GLOW"]}">{esc(stat["label"])}</text>'
+            f'<text x="{sx}" y="{sy + 10}" font-family="{MONO_FONT}" font-size="11.5" font-weight="bold" fill="{P["CHROME_GLOW"]}">{esc(stat["label"])}</text>'
         )
         stat_elems.append(
             draw_segmented_bar(
@@ -1150,12 +1227,14 @@ def build_player_card() -> str:
         draw_crt_frame(w, h, title="// PLAYER_CARD.SYS", right_tag="LVL 01 // CS"),
         # Portrait recessed frame
         draw_stepped_box(26, 48, 178, 174, P["BG_PANEL"], P["BORDER_MID"], notch=4),
+        f'<rect x="30" y="49" width="170" height="2" fill="{P["SPECULAR_WHITE"]}" opacity="0.45"/>',
         f'<rect x="36" y="56" width="158" height="132" fill="{P["BG_SCREEN"]}"/>',
         f'<rect x="36" y="56" width="158" height="132" fill="none" stroke="{P["BORDER_DARK"]}" stroke-width="2"/>',
         draw_sprite(SPRITES["coder_avatar"], 51, 58, 8),
-        draw_pixel_text(handle_badge, badge_x, 198, scale=2, color=P["AMBER_GLOW"]),
+        draw_pixel_text(handle_badge, badge_x, 198, scale=2, color=P["CHROME_GLOW"]),
         # Right data panel
         draw_stepped_box(224, 48, 590, 174, P["BG_PANEL"], P["BORDER_MID"], notch=4),
+        f'<rect x="228" y="49" width="582" height="2" fill="{P["SPECULAR_WHITE"]}" opacity="0.45"/>',
         "\n".join(field_elems),
         # Separator between fields and stats
         f'<rect x="240" y="166" width="558" height="2" fill="{P["BORDER_DARK"]}"/>',
@@ -1179,19 +1258,22 @@ def build_inventory() -> str:
         sy = 46 + row * 68
         sw, sh = 386, 58
         slots.append(draw_stepped_box(sx, sy, sw, sh, P["BG_PANEL"], P["BORDER_MID"], notch=3))
+        # Specular top bevel strip on each slot
+        slots.append(f'<rect x="{sx+3}" y="{sy+1}" width="{sw-6}" height="2" fill="{P["SPECULAR_WHITE"]}" opacity="0.55"/>')
         # Icon box
         slots.append(f'<rect x="{sx+10}" y="{sy+7}" width="44" height="44" fill="{P["BG_SCREEN"]}"/>')
-        slots.append(f'<rect x="{sx+10}" y="{sy+7}" width="44" height="44" fill="none" stroke="{P["BURNT_ORANGE"]}" stroke-width="2"/>')
+        slots.append(f'<rect x="{sx+10}" y="{sy+7}" width="44" height="44" fill="none" stroke="{P["SILVER_BASE"]}" stroke-width="2"/>')
+        slots.append(f'<rect x="{sx+10}" y="{sy+6}" width="44" height="1" fill="{P["SPECULAR_WHITE"]}" opacity="0.7"/>')
         slots.append(draw_sprite(SPRITES[skill["sprite"]], sx + 16, sy + 13, 4))
         # Skill name in 5x7 pixel font
-        slots.append(draw_pixel_text(skill["name"], sx + 66, sy + 12, scale=2, color=P["AMBER_BRIGHT"]))
+        slots.append(draw_pixel_text(skill["name"], sx + 66, sy + 12, scale=2, color=P["SPECULAR_WHITE"]))
         # Subtitle
         slots.append(
             f'<text x="{sx+66}" y="{sy+45}" font-family="{MONO_FONT}" font-size="11" fill="{P["TEXT_DIM"]}">{esc(skill["sub"])}</text>'
         )
         # Right-side tag and segmented pixel meter
         slots.append(
-            f'<text x="{sx+370}" y="{sy+23}" text-anchor="end" font-family="{MONO_FONT}" font-size="10.5" font-weight="bold" fill="{P["ORANGE_HOT"]}">[{esc(skill["tag"])}]</text>'
+            f'<text x="{sx+370}" y="{sy+23}" text-anchor="end" font-family="{MONO_FONT}" font-size="10.5" font-weight="bold" fill="{P["SILVER_BRIGHT"]}">[{esc(skill["tag"])}]</text>'
         )
         slots.append(
             draw_segmented_bar(sx + 269, sy + 32, skill["level"], skill["max_level"], seg_w=10, seg_h=12, gap=3)
@@ -1210,7 +1292,15 @@ def build_cartridge(project: dict) -> str:
     w, h = 405, 225
     css = """
       @keyframes ledPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+      @keyframes sparkle1 { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+      @keyframes sheenSweep {
+        0%   { transform: translateX(-180px); }
+        50%  { transform: translateX(480px); }
+        100% { transform: translateX(480px); }
+      }
       .led { animation: ledPulse 1.6s ease-in-out infinite; }
+      .sparkle1 { animation: sparkle1 2.4s ease-in-out infinite; }
+      .sheen { animation: sheenSweep 6.5s ease-in-out infinite; }
     """
     # Notched Game Boy ROM cartridge silhouette (cut top-right corner)
     outer_path = f"M8,0 H{w-32} L{w},32 V{h-8} H{w-4} V{h-4} H{w-8} V{h} H8 V{h-4} H4 V{h-8} H0 V8 H4 V4 H8 Z"
@@ -1219,6 +1309,7 @@ def build_cartridge(project: dict) -> str:
     # Grip grooves across top
     grooves = "".join(
         f'<rect x="26" y="{10 + i * 5}" width="322" height="2" fill="{P["BORDER_DARK"]}"/>'
+        f'<rect x="26" y="{12 + i * 5}" width="322" height="1" fill="{P["BORDER_MID"]}" opacity="0.35"/>'
         for i in range(5)
     )
 
@@ -1228,46 +1319,63 @@ def build_cartridge(project: dict) -> str:
     for tag in project["tags"]:
         pw = len(tag) * 8 + 18
         pills.append(
-            f'<rect x="{px}" y="156" width="{pw}" height="20" fill="{P["BG_PANEL"]}" stroke="{P["BURNT_ORANGE"]}" stroke-width="1.5"/>'
-            f'<text x="{px + pw // 2}" y="170" text-anchor="middle" font-family="{MONO_FONT}" font-size="10.5" font-weight="bold" fill="{P["AMBER_GLOW"]}">{esc(tag)}</text>'
+            f'<rect x="{px}" y="156" width="{pw}" height="20" fill="{P["BG_PANEL"]}" stroke="{P["SILVER_BASE"]}" stroke-width="1.5"/>'
+            f'<rect x="{px+1}" y="156" width="{pw-2}" height="1" fill="{P["SPECULAR_WHITE"]}" opacity="0.6"/>'
+            f'<text x="{px + pw // 2}" y="170" text-anchor="middle" font-family="{MONO_FONT}" font-size="10.5" font-weight="bold" fill="{P["CHROME_GLOW"]}">{esc(tag)}</text>'
         )
         px += pw + 10
 
+    defs = (
+        scanline_pattern_def(opacity=0.22)
+        + "\n"
+        + sheen_gradient_def("sheen", peak_opacity=0.20)
+        + '\n  <clipPath id="cartClip"><rect x="22" y="68" width="361" height="118"/></clipPath>'
+    )
     out = [
-        svg_open(w, h, css=css, defs=scanline_pattern_def(opacity=0.22)),
+        svg_open(w, h, css=css, defs=defs),
         f'<path d="{outer_path}" fill="{P["BG_VOID"]}"/>',
-        f'<path d="{trim_path}" fill="{P["BG_PANEL"]}" stroke="{P["BURNT_ORANGE"]}" stroke-width="2"/>',
+        f'<path d="{trim_path}" fill="{P["BG_PANEL"]}" stroke="{P["SILVER_BASE"]}" stroke-width="2"/>',
+        # Top mirror bevel along cartridge casing
+        f'<rect x="10" y="3" width="{w-44}" height="2" fill="{P["SPECULAR_WHITE"]}" opacity="0.68"/>',
         grooves,
         # Recessed CRT label bay
         f'<rect x="20" y="42" width="365" height="146" fill="{P["BORDER_DARK"]}"/>',
         f'<rect x="22" y="44" width="361" height="142" fill="{P["BG_SCREEN"]}"/>',
         f'<rect x="22" y="44" width="361" height="22" fill="{P["BG_PANEL"]}"/>',
-        f'<rect x="22" y="66" width="361" height="2" fill="{P["BURNT_ORANGE"]}"/>',
-        f'<text x="34" y="59" font-family="{MONO_FONT}" font-size="10.5" font-weight="bold" fill="{P["AMBER_GLOW"]}" letter-spacing="1">{esc(project["rom_label"])}</text>',
+        f'<rect x="22" y="44" width="361" height="2" fill="{P["SPECULAR_WHITE"]}" opacity="0.28"/>',
+        f'<rect x="22" y="66" width="361" height="2" fill="{P["SILVER_BASE"]}"/>',
+        f'<text x="34" y="59" font-family="{MONO_FONT}" font-size="10.5" font-weight="bold" fill="{P["CHROME_GLOW"]}" letter-spacing="1">{esc(project["rom_label"])}</text>',
         f'<rect class="led" x="362" y="51" width="8" height="8" fill="{P["LED_ON"]}"/>',
         # Scanlines inside label screen
         f'<rect x="22" y="68" width="361" height="118" fill="url(#scanlines)"/>',
         # Sprite box
         f'<rect x="36" y="78" width="68" height="68" fill="{P["BG_PANEL"]}" stroke="{P["BORDER_MID"]}" stroke-width="2"/>',
+        f'<rect x="36" y="78" width="68" height="2" fill="{P["SPECULAR_WHITE"]}" opacity="0.5"/>',
         draw_sprite(SPRITES[project["sprite"]], 46, 88, 4),
-        # Title in 5x7 bitmap pixel font
+        # Title in chrome-banded 5x7 bitmap pixel font
         draw_pixel_text(
             project["title"],
             120,
             80,
             scale=4,
-            color=P["AMBER_GLOW"],
-            shadow_color=P["BURNT_ORANGE"],
+            color=P["CHROME_GLOW"],
+            shadow_color=P["STEEL_SHADOW"],
             shadow_offset=(2, 2),
-            top_highlight=P["AMBER_BRIGHT"],
+            chrome=True,
         ),
+        # Twinkling pixel sparkle accent in top-right of label
+        draw_sparkle(360, 88, s=2, cls="sparkle1"),
         # Description lines
-        f'<text x="120" y="126" font-family="{MONO_FONT}" font-size="11.5" fill="{P["AMBER_BRIGHT"]}">{esc(project["desc_line1"])}</text>',
+        f'<text x="120" y="126" font-family="{MONO_FONT}" font-size="11.5" fill="{P["SPECULAR_WHITE"]}">{esc(project["desc_line1"])}</text>',
         f'<text x="120" y="142" font-family="{MONO_FONT}" font-size="11.5" fill="{P["TEXT_DIM"]}">{esc(project["desc_line2"])}</text>',
         # Tag pills
         "".join(pills),
+        # Diagonal metallic sheen clipped inside label screen
+        '<g clip-path="url(#cartClip)">',
+        '  <polygon class="sheen" points="0,68 90,68 35,186 -55,186" fill="url(#sheen)"/>',
+        "</g>",
         # Bottom cartridge arrow & prompt
-        f'<text x="{w//2}" y="208" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" font-weight="bold" fill="{P["ORANGE_HOT"]}" letter-spacing="1">{esc(project["prompt"])}</text>',
+        f'<text x="{w//2}" y="208" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" font-weight="bold" fill="{P["SILVER_BRIGHT"]}" letter-spacing="1">{esc(project["prompt"])}</text>',
         "</svg>",
     ]
     return "\n".join(out)
@@ -1275,18 +1383,34 @@ def build_cartridge(project: dict) -> str:
 
 def build_social_badge(social: dict) -> str:
     w, h = 256, 48
+    css = """
+      @keyframes sheenSweep {
+        0%   { transform: translateX(-120px); }
+        45%  { transform: translateX(340px); }
+        100% { transform: translateX(340px); }
+      }
+      .sheen { animation: sheenSweep 5.5s ease-in-out infinite; }
+    """
+    defs = (
+        sheen_gradient_def("sheen", peak_opacity=0.22)
+        + f'\n  <clipPath id="socialClip"><rect x="4" y="4" width="{w-8}" height="{h-8}"/></clipPath>'
+    )
     out = [
-        svg_open(w, h),
+        svg_open(w, h, css=css, defs=defs),
         f'<path d="M6,0 H{w-6} V3 H{w-3} V6 H{w} V{h-6} H{w-3} V{h-3} H{w-6} V{h} H6 V{h-3} H3 V{h-6} H0 V6 H3 V3 H6 Z" fill="{P["BG_VOID"]}"/>',
-        f'<path d="M7,2 H{w-7} V5 H{w-5} V7 H{w-2} V{h-7} H{w-5} V{h-5} H{w-7} V{h-2} H7 V{h-5} H5 V{h-7} H2 V7 H5 V5 H7 Z" fill="{P["BG_PANEL"]}" stroke="{P["BURNT_ORANGE"]}" stroke-width="2"/>',
-        # Top inner amber highlight
-        f'<rect x="8" y="4" width="{w-16}" height="2" fill="{P["AMBER_GLOW"]}" opacity="0.5"/>',
+        f'<path d="M7,2 H{w-7} V5 H{w-5} V7 H{w-2} V{h-7} H{w-5} V{h-5} H{w-7} V{h-2} H7 V{h-5} H5 V{h-7} H2 V7 H5 V5 H7 Z" fill="{P["BG_PANEL"]}" stroke="{P["SILVER_BASE"]}" stroke-width="2"/>',
+        # Top inner mirror-white specular highlight
+        f'<rect x="8" y="3" width="{w-16}" height="2" fill="{P["SPECULAR_WHITE"]}" opacity="0.72"/>',
         # Left icon
         draw_sprite(SPRITES[social["sprite"]], 18, 13, 3),
         # Vertical pixel divider
         f'<rect x="52" y="10" width="2" height="28" fill="{P["BORDER_MID"]}"/>',
         # Label
-        f'<text x="150" y="29" text-anchor="middle" font-family="{MONO_FONT}" font-size="12.5" font-weight="bold" fill="{P["AMBER_BRIGHT"]}" letter-spacing="0.5">{esc(social["label"])}</text>',
+        f'<text x="150" y="29" text-anchor="middle" font-family="{MONO_FONT}" font-size="12.5" font-weight="bold" fill="{P["SPECULAR_WHITE"]}" letter-spacing="0.5">{esc(social["label"])}</text>',
+        # Subtle animated metallic sheen glint
+        '<g clip-path="url(#socialClip)">',
+        '  <polygon class="sheen" points="0,4 54,4 28,44 -26,44" fill="url(#sheen)"/>',
+        "</g>",
         "</svg>",
     ]
     return "\n".join(out)
@@ -1305,27 +1429,27 @@ def build_footer() -> str:
       .b3 { animation: bar3 1.7s ease-in-out infinite; }
     """
     signal_left = (
-        f'<rect class="b1" x="28" y="38" width="6" height="10" fill="{P["BURNT_ORANGE"]}"/>'
-        f'<rect class="b2" x="38" y="28" width="6" height="20" fill="{P["ORANGE_HOT"]}"/>'
-        f'<rect class="b3" x="48" y="34" width="6" height="14" fill="{P["AMBER_GLOW"]}"/>'
-        f'<rect class="b2" x="58" y="28" width="6" height="20" fill="{P["AMBER_BRIGHT"]}"/>'
+        f'<rect class="b1" x="28" y="38" width="6" height="10" fill="{P["SILVER_BASE"]}"/>'
+        f'<rect class="b2" x="38" y="28" width="6" height="20" fill="{P["SILVER_BRIGHT"]}"/>'
+        f'<rect class="b3" x="48" y="34" width="6" height="14" fill="{P["CHROME_GLOW"]}"/>'
+        f'<rect class="b2" x="58" y="28" width="6" height="20" fill="{P["SPECULAR_WHITE"]}"/>'
     )
     signal_right = (
-        f'<rect class="b2" x="{w-64}" y="28" width="6" height="20" fill="{P["AMBER_BRIGHT"]}"/>'
-        f'<rect class="b3" x="{w-54}" y="34" width="6" height="14" fill="{P["AMBER_GLOW"]}"/>'
-        f'<rect class="b2" x="{w-44}" y="28" width="6" height="20" fill="{P["ORANGE_HOT"]}"/>'
-        f'<rect class="b1" x="{w-34}" y="38" width="6" height="10" fill="{P["BURNT_ORANGE"]}"/>'
+        f'<rect class="b2" x="{w-64}" y="28" width="6" height="20" fill="{P["SPECULAR_WHITE"]}"/>'
+        f'<rect class="b3" x="{w-54}" y="34" width="6" height="14" fill="{P["CHROME_GLOW"]}"/>'
+        f'<rect class="b2" x="{w-44}" y="28" width="6" height="20" fill="{P["SILVER_BRIGHT"]}"/>'
+        f'<rect class="b1" x="{w-34}" y="38" width="6" height="10" fill="{P["SILVER_BASE"]}"/>'
     )
     out = [
         svg_open(w, h, css=css, defs=scanline_pattern_def(opacity=0.2)),
         draw_crt_frame(w, h, title=None, scanlines=True),
         signal_left,
         signal_right,
-        f'<text x="{w//2 - 8}" y="34" text-anchor="middle" font-family="{MONO_FONT}" font-size="14" font-weight="bold" fill="{P["AMBER_GLOW"]}" letter-spacing="1.5">EOF // THANKS FOR VISITING {esc(CONFIG["handle"].upper())}</text>',
-        f'<rect class="cursor" x="590" y="21" width="9" height="14" fill="{P["AMBER_BRIGHT"]}"/>',
+        f'<text x="{w//2 - 8}" y="34" text-anchor="middle" font-family="{MONO_FONT}" font-size="14" font-weight="bold" fill="{P["CHROME_GLOW"]}" letter-spacing="1.5">EOF // THANKS FOR VISITING {esc(CONFIG["handle"].upper())}</text>',
+        f'<rect class="cursor" x="604" y="21" width="9" height="14" fill="{P["SPECULAR_WHITE"]}"/>',
         f'<text x="{w//2}" y="53" text-anchor="middle" font-family="{MONO_FONT}" font-size="10.5" fill="{P["TEXT_DIM"]}" letter-spacing="1">[ END OF TRANSMISSION :: PRESS F5 TO REBOOT ]</text>',
-        # Bottom burnt-orange phosphor trim
-        f'<rect x="10" y="{h-12}" width="{w-20}" height="2" fill="{P["ORANGE_HOT"]}"/>',
+        # Bottom bright silver specular trim
+        f'<rect x="10" y="{h-12}" width="{w-20}" height="2" fill="{P["SILVER_BRIGHT"]}"/>',
         "</svg>",
     ]
     return "\n".join(out)

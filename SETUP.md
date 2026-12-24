@@ -1,6 +1,6 @@
 # Publishing Your `@topsicu` Pixel CRT GitHub Profile
 
-This kit contains everything needed for a **Retro Amber / Burnt Orange CRT & Game Boy** pixelated GitHub profile README.
+This kit contains everything needed for a **Shiny Chrome Silver CRT & Game Boy** pixelated GitHub profile README.
 
 ## 1. Create the Special Profile Repository
 
@@ -17,7 +17,7 @@ Run these commands inside this folder (`topsicu-github-profile`):
 ```bash
 git init -b main
 git add .
-git commit -m "feat: retro amber CRT pixelated profile"
+git commit -m "style: switch profile theme to shiny bright silver"
 git remote add origin https://github.com/topsicu/topsicu.git
 git push -u origin main
 ```
@@ -27,7 +27,7 @@ git push -u origin main
 1. On GitHub, open your `topsicu/topsicu` repo → **Settings** → **Actions** → **General**.
 2. Under **Workflow permissions**, select **Read and write permissions** and click **Save**.
 3. Open the **Actions** tab → click **Generate Contribution Snake** → **Run workflow** → **Run workflow**.
-4. Once it finishes (~30s), it creates the `output` branch with `github-contribution-grid-snake-amber.svg`, and the snake automatically renders in your `README.md`. It will then refresh daily at `00:00 UTC`.
+4. Once it finishes (~30s), it creates the `output` branch with `github-contribution-grid-snake-silver.svg`, and the snake automatically renders in your `README.md`. It will then refresh daily at `00:00 UTC`.
 
 ## 4. Customizing Your Profile
 
@@ -45,7 +45,7 @@ Open [`preview.html`](./preview.html) in your browser to inspect your changes lo
 
 - `README.md` — Your GitHub profile page markup
 - `assets/` — 10 pure-SVG pixel-art & animated CRT components (no external fonts or scripts)
-- `.github/workflows/snake.yml` — Daily GitHub Action for the amber contribution snake
+- `.github/workflows/snake.yml` — Daily GitHub Action for the chrome silver contribution snake
 - `scripts/generate_assets.py` — Standard-library Python generator for all SVG assets
 - `preview.html` — Local dark/light preview matching GitHub's layout
 - `SETUP.md` — This guide

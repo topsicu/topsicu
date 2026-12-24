@@ -1,7 +1,7 @@
 <div align="center">
 
 <!-- Animated CRT Banner -->
-<img src="./assets/banner.svg" alt="topsicu — CRT-86 Burnt Amber Terminal Banner" width="100%" />
+<img src="./assets/banner.svg" alt="topsicu — CRT-86 Chrome Silver Terminal Banner" width="100%" />
 
 <br /><br />
 
@@ -43,13 +43,13 @@
 
 <p align="center">
   <img
-    src="https://github-readme-stats.vercel.app/api?username=topsicu&show_icons=true&hide_border=false&bg_color=140B06&border_color=CC4E0E&title_color=FF962E&icon_color=E86314&text_color=FFCE7A&border_radius=0"
+    src="https://github-readme-stats.vercel.app/api?username=topsicu&show_icons=true&hide_border=false&bg_color=0E1117&border_color=A8B5C8&title_color=FFFFFF&icon_color=D4DFEE&text_color=ECF2FA&border_radius=0"
     alt="topsicu GitHub Stats"
     height="168"
   />
   &nbsp;
   <img
-    src="https://streak-stats.demolab.com/?user=topsicu&background=140B06&border=CC4E0E&stroke=3D1E0D&ring=FF962E&fire=E86314&currStreakNum=FFCE7A&sideNums=FFCE7A&currStreakLabel=FF962E&sideLabels=9E5624&dates=9E5624&border_radius=0"
+    src="https://streak-stats.demolab.com/?user=topsicu&background=0E1117&border=A8B5C8&stroke=2D3646&ring=ECF2FA&fire=FFFFFF&currStreakNum=FFFFFF&sideNums=ECF2FA&currStreakLabel=D4DFEE&sideLabels=7F8EA3&dates=7F8EA3&border_radius=0"
     alt="topsicu GitHub Streak"
     height="168"
   />
@@ -58,8 +58,8 @@
 <!-- Contribution Snake (generated daily by .github/workflows/snake.yml) -->
 <p align="center">
   <img
-    src="https://raw.githubusercontent.com/topsicu/topsicu/output/github-contribution-grid-snake-amber.svg"
-    alt="Retro Amber GitHub Contribution Snake"
+    src="https://raw.githubusercontent.com/topsicu/topsicu/output/github-contribution-grid-snake-silver.svg"
+    alt="Chrome Silver GitHub Contribution Snake"
     width="100%"
   />
 </p>
